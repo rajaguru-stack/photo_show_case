@@ -1,0 +1,192 @@
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background-color: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  will-change: transform;
+  transition: opacity 0.2s ease;
+  box-shadow: 0 0 6px var(--accent);
+
+  &.mode-photo,
+  &.mode-close {
+    opacity: 0;
+  }
+}
+
+.cursor-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  z-index: 99997;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.25s var(--ease-spring),
+              height 0.25s var(--ease-spring),
+              background-color 0.2s ease,
+              border-color 0.2s ease;
+
+  /* 4 Camera Reticle Corner Brackets */
+  .reticle-bracket {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-color: var(--accent);
+    border-style: solid;
+    transition: all 0.2s ease;
+
+    &.bracket-tl { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+    &.bracket-tr { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+    &.bracket-bl { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+    &.bracket-br { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+  }
+
+  /* Reticle Ticks */
+  .reticle-tick {
+    position: absolute;
+    background: var(--accent);
+    opacity: 0.45;
+    transition: all 0.2s ease;
+
+    &.tick-top { top: -4px; left: 50%; width: 1px; height: 3px; transform: translateX(-50%); }
+    &.tick-bottom { bottom: -4px; left: 50%; width: 1px; height: 3px; transform: translateX(-50%); }
+    &.tick-left { left: -4px; top: 50%; height: 1px; width: 3px; transform: translateY(-50%); }
+    &.tick-right { right: -4px; top: 50%; height: 1px; width: 3px; transform: translateY(-50%); }
+  }
+
+  .cursor-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #ffffff;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: all 0.2s ease;
+  }
+
+  /* Pointer Mode: Hovering Buttons / Links (Magnetic Snap) */
+  &.mode-pointer {
+    width: 48px;
+    height: 48px;
+    background-color: var(--accent-soft);
+    border-radius: 50%;
+
+    .reticle-bracket {
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+    }
+  }
+
+  /* Photo Mode: Over Gallery Photos (Focus Lock Reticle) */
+  &.mode-photo {
+    width: 76px;
+    height: 76px;
+    background-color: rgba(14, 16, 21, 0.88);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 25px var(--accent-glow);
+    border-radius: 8px;
+
+    .reticle-bracket {
+      width: 12px;
+      height: 12px;
+      border-color: var(--accent-light);
+    }
+
+    .reticle-tick {
+      opacity: 0.8;
+      background: var(--accent-light);
+    }
+
+    .cursor-label {
+      opacity: 1;
+      transform: scale(1);
+      color: var(--accent-light);
+    }
+  }
+
+  /* Close Mode: Lightbox Dismiss Button */
+  &.mode-close {
+    width: 52px;
+    height: 52px;
+    background-color: rgba(220, 38, 38, 0.85);
+    border-radius: 50%;
+
+    .reticle-bracket {
+      display: none;
+    }
+
+    .cursor-label {
+      opacity: 1;
+      transform: scale(1);
+      color: #ffffff;
+    }
+  }
+}
+
+/* Live EXIF Readout Pill (Next to Reticle) */
+.cursor-exif-pill {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  background: rgba(10, 11, 14, 0.94);
+  border: 1px solid var(--border-accent);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: #e5e7eb;
+  white-space: nowrap;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  animation: exifFadeUp 0.2s var(--ease-spring) forwards;
+
+  .exif-icon {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.58rem;
+  }
+
+  .exif-stat {
+    color: #f3f4f6;
+  }
+}
+
+@keyframes exifFadeUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(8px); }
+}
+
+/* Hide custom cursor on coarse touch screens */
+@media (pointer: coarse) {
+  .cursor-dot,
+  .cursor-reticle,
+  .cursor-exif-pill {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-reticle,
+  .cursor-dot,
+  .cursor-exif-pill {
+    transition: none !important;
+    animation: none !important;
+  }
+}

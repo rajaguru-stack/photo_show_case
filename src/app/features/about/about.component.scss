@@ -1,0 +1,289 @@
+.about-section {
+  padding: 8rem 0;
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  transition: background-color 0.4s ease;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4.5rem;
+  align-items: center;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 5.5rem;
+  }
+}
+
+/* Portrait Column */
+.portrait-column {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.portrait-frame-wrapper {
+  position: relative;
+  max-width: 480px;
+  width: 100%;
+}
+
+.portrait-backdrop-accent {
+  position: absolute;
+  inset: -12px;
+  border-radius: 24px;
+  border: 1px dashed var(--border-accent);
+  transform: rotate(-2deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.portrait-card {
+  position: relative;
+  z-index: 2;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  background: var(--bg-tertiary);
+  box-shadow: var(--shadow-elevation);
+  cursor: pointer;
+  transition: transform 0.45s var(--ease-spring), box-shadow 0.45s ease;
+
+  &:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: var(--shadow-elevation), 0 0 35px var(--accent-soft);
+
+    .portrait-img {
+      transform: scale(1.04);
+    }
+  }
+
+  .portrait-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    aspect-ratio: 4 / 5;
+    transition: transform 0.7s var(--ease-cinematic);
+  }
+
+  .portrait-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 1.5rem;
+    background: linear-gradient(to top, rgba(10, 11, 14, 0.95) 0%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    .caption-name {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.1em;
+    }
+
+    .caption-role {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+    }
+
+    .caption-loc {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.floating-badge {
+  position: absolute;
+  top: -1.5rem;
+  right: -1rem;
+  z-index: 3;
+  padding: 0.85rem 1.4rem;
+  border-radius: 16px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-accent);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-elevation);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  .badge-num {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .badge-txt {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-primary);
+  }
+}
+
+/* Story Column */
+.story-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+
+  .about-header-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-accent);
+    width: fit-content;
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .badge-text {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--accent);
+    }
+  }
+
+  .about-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--text-primary);
+    letter-spacing: 0.02em;
+  }
+
+  .story-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+
+    .story-lead {
+      font-size: 1.15rem;
+      font-weight: 500;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    .story-body {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+/* Milestones Row */
+.milestones-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .milestone-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    .milestone-number {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .milestone-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+  }
+}
+
+/* Gear Section */
+.gear-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+
+  .gear-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+
+  .gear-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .gear-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 0.3s ease;
+
+    &:hover {
+      border-color: var(--border-accent);
+    }
+
+    .gear-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .gear-role {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+  }
+}
+
+.about-cta {
+  margin-top: 0.5rem;
+}

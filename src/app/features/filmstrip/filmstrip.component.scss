@@ -1,0 +1,389 @@
+.filmstrip-section {
+  padding: 6.5rem 0 5rem;
+  background-color: #07080b;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Header */
+.filmstrip-header {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 3.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.filmstrip-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.filmstrip-desc {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* View Mode Bar */
+.view-mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  margin-top: 0.5rem;
+
+  .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.2rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    transition: all 0.25s var(--ease-spring);
+    cursor: pointer;
+
+    .mode-icon {
+      font-size: 0.9rem;
+    }
+
+    &:hover {
+      color: #ffffff;
+    }
+
+    &.active {
+      background: var(--accent);
+      color: #0c0d10;
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+  }
+}
+
+/* ==========================================================================
+   VIEW 1: 35MM CONTINUOUS HORIZONTAL FILMSTRIP
+   ========================================================================== */
+
+.filmstrip-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2rem 0;
+  -webkit-overflow-scrolling: touch;
+
+  /* Custom horizontal scrollbar */
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-accent);
+    border-radius: 3px;
+  }
+}
+
+.filmstrip-track {
+  display: flex;
+  gap: 1.5rem;
+  width: max-content;
+  padding: 0 2rem;
+  /* Scroll-driven sideways movement on desktops */
+  @media (min-width: 992px) {
+    transform: translate3d(calc(-1 * var(--scroll-progress, 0) * 35%), 0, 0);
+    transition: transform 0.15s ease-out;
+  }
+}
+
+/* Celluloid Film Frame */
+.film-frame-cell {
+  width: 320px;
+  background: #111317;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  outline: none;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: transform 0.35s var(--ease-spring), border-color 0.3s ease;
+
+  &:hover {
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--border-accent);
+
+    .film-frame-img {
+      filter: contrast(1.05) brightness(1.02);
+    }
+
+    .film-frame-badge {
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 768px) {
+    width: 380px;
+  }
+}
+
+/* Sprocket Edge Margins */
+.sprocket-margin {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  background: #0d0f14;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+
+  &.sprocket-bottom {
+    border-bottom: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+  }
+
+  .sprocket-hole {
+    width: 14px;
+    height: 20px;
+    background: #000000;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .frame-tag {
+    font-weight: 700;
+    color: var(--accent-light);
+  }
+}
+
+.film-window {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #050608;
+
+  .film-frame-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter 0.3s ease;
+  }
+
+  .film-frame-badge {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    background: rgba(14, 16, 21, 0.88);
+    border: 1px solid var(--border-accent);
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--accent);
+    display: flex;
+    gap: 0.45rem;
+    opacity: 0.8;
+    backdrop-filter: blur(8px);
+    transition: opacity 0.2s ease;
+  }
+}
+
+/* ==========================================================================
+   VIEW 2: CONTACT PROOF SHEET & GREASE PENCIL SELECTION
+   ========================================================================== */
+
+.contact-sheet-board {
+  background: #0d0f14;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 2.5rem;
+  box-shadow: var(--shadow-elevation);
+
+  @media (max-width: 768px) {
+    padding: 1.25rem;
+  }
+}
+
+.contact-ledger-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px dashed rgba(229, 169, 59, 0.3);
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .ledger-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    .ledger-title {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.15em;
+    }
+
+    .ledger-meta {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+  }
+
+  .ledger-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+
+    .legend-circle {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+    }
+  }
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+
+  @media (min-width: 1280px) {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2.25rem;
+  }
+}
+
+.contact-cell {
+  position: relative;
+  background: #141720;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 0.65rem;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.3s var(--ease-spring), border-color 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: var(--accent);
+
+    .contact-thumb {
+      filter: contrast(1.08) brightness(1.05);
+    }
+  }
+
+  &.has-selection {
+    border-color: rgba(229, 169, 59, 0.4);
+    box-shadow: 0 0 15px rgba(229, 169, 59, 0.15);
+  }
+
+  .contact-frame-num {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .contact-img-wrap {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #000;
+
+    .contact-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.3s ease;
+    }
+  }
+
+  .contact-caption {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+  }
+}
+
+/* Hand-Drawn Grease Pencil SVG Circle with Animated stroke-dashoffset */
+.grease-pencil-circle {
+  position: absolute;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 0 5px rgba(229, 169, 59, 0.6));
+
+  .grease-stroke {
+    stroke-dasharray: 280;
+    stroke-dashoffset: 280;
+    animation: drawGreasePencil 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@keyframes drawGreasePencil {
+  0% {
+    stroke-dashoffset: 280;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filmstrip-track {
+    transform: none !important;
+  }
+  .grease-stroke {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+}
+

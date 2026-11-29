@@ -1,0 +1,32 @@
+<footer class="site-footer">
+  <!-- Continuous Generative Kolam Border in Footer -->
+  <app-kolam-accent [variant]="'footer'"></app-kolam-accent>
+
+  <div class="container footer-container">
+    <div class="footer-left">
+      <span class="footer-brand">RAJAGURU</span>
+      <span class="footer-divider">•</span>
+      <span class="footer-copy">© {{ currentYear }} All photographs strictly copyrighted.</span>
+    </div>
+
+    <div class="footer-center">
+      <span class="footer-motto">Light • Patience • Narrative</span>
+    </div>
+
+    <div class="footer-right">
+      <button
+        type="button"
+        class="back-to-top-btn"
+        (click)="scrollToTop()"
+        (mouseenter)="onHover(true)"
+        (mouseleave)="onHover(false)"
+        aria-label="Scroll back to top">
+        <span>TOP</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="top-icon">
+          <line x1="12" y1="19" x2="12" y2="5"></line>
+          <polyline points="5 12 12 5 19 12"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+</footer>

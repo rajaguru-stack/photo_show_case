@@ -1,0 +1,49 @@
+@if (!cursorService.isTouchDevice() && cursorService.isVisible()) {
+  <!-- Center Precision Laser Dot -->
+  <div
+    id="cursor-dot"
+    class="cursor-dot"
+    [class.mode-photo]="cursorService.mode() === 'photo'"
+    [class.mode-pointer]="cursorService.mode() === 'pointer'"
+    [class.mode-close]="cursorService.mode() === 'close'">
+  </div>
+
+  <!-- Focus Reticle Ring with 4 Camera Corner Brackets -->
+  <div
+    id="cursor-reticle"
+    class="cursor-reticle"
+    [class.mode-default]="cursorService.mode() === 'default'"
+    [class.mode-photo]="cursorService.mode() === 'photo'"
+    [class.mode-pointer]="cursorService.mode() === 'pointer'"
+    [class.mode-close]="cursorService.mode() === 'close'">
+
+    <!-- 4 Corner Brackets (Camera Focus Reticle) -->
+    <span class="reticle-bracket bracket-tl"></span>
+    <span class="reticle-bracket bracket-tr"></span>
+    <span class="reticle-bracket bracket-bl"></span>
+    <span class="reticle-bracket bracket-br"></span>
+
+    <!-- Crosshair ticks for focus reticle -->
+    <span class="reticle-tick tick-top"></span>
+    <span class="reticle-tick tick-bottom"></span>
+    <span class="reticle-tick tick-left"></span>
+    <span class="reticle-tick tick-right"></span>
+
+    <!-- Mode Label ("VIEW", "EXPLORE", "CLOSE") -->
+    @if (cursorService.label()) {
+      <span class="cursor-label">{{ cursorService.label() }}</span>
+    }
+
+    <!-- Live Photo EXIF Readout Tag (Over Photos) -->
+    @if (cursorService.mode() === 'photo' && cursorService.activePhoto(); as photo) {
+      @if (photo.metadata) {
+        <div class="cursor-exif-pill" aria-hidden="true">
+          <span class="exif-icon">◉ AF</span>
+          <span class="exif-stat">{{ photo.metadata.aperture }}</span>
+          <span class="exif-stat">{{ photo.metadata.shutterSpeed }}</span>
+          <span class="exif-stat">ISO {{ photo.metadata.iso }}</span>
+        </div>
+      }
+    }
+  </div>
+}

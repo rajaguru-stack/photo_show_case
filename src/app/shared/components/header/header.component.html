@@ -1,0 +1,141 @@
+<header class="site-header" [class.scrolled]="isScrolled()">
+  <div class="header-container">
+    <!-- Brand / Logo -->
+    <a
+      href="#hero"
+      (click)="navigateTo('#hero'); $event.preventDefault()"
+      class="brand-link"
+      (mouseenter)="onHover(true)"
+      (mouseleave)="onHover(false)"
+      aria-label="Rajaguru Portfolio Home">
+      <span class="brand-monogram">R</span>
+      <div class="brand-text">
+        <span class="brand-title">RAJAGURU</span>
+        <span class="brand-tagline">VISUAL STORYTELLER</span>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Main Navigation">
+      <ul class="nav-list">
+        <li>
+          <a
+            href="#gallery"
+            (click)="navigateTo('#gallery'); $event.preventDefault()"
+            class="nav-link"
+            (mouseenter)="onHover(true)"
+            (mouseleave)="onHover(false)">
+            <span class="nav-num">01</span>
+            <span class="nav-text">WORKS</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#about"
+            (click)="navigateTo('#about'); $event.preventDefault()"
+            class="nav-link"
+            (mouseenter)="onHover(true)"
+            (mouseleave)="onHover(false)">
+            <span class="nav-num">02</span>
+            <span class="nav-text">STORY</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="#contact"
+            (click)="navigateTo('#contact'); $event.preventDefault()"
+            class="nav-link"
+            (mouseenter)="onHover(true)"
+            (mouseleave)="onHover(false)">
+            <span class="nav-num">03</span>
+            <span class="nav-text">CONNECT</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Header Actions (Clock, Theme Toggle, Mobile Menu) -->
+    <div class="header-actions">
+      <!-- IST Time indicator -->
+      <div class="location-clock" title="India Standard Time">
+        <span class="clock-dot"></span>
+        <span class="clock-label">IST</span>
+        <span class="clock-time">{{ currentTime() }}</span>
+      </div>
+
+      <!-- Theme Switcher -->
+      <button
+        type="button"
+        class="theme-toggle-btn"
+        (click)="toggleTheme()"
+        (mouseenter)="onHover(true)"
+        (mouseleave)="onHover(false)"
+        [attr.aria-label]="'Switch to ' + (themeService.currentTheme() === 'dark' ? 'light' : 'dark') + ' theme'">
+        <div class="icon-wrapper" [class.is-light]="themeService.currentTheme() === 'light'">
+          <!-- Sun Icon -->
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon Icon -->
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+      </button>
+
+      <!-- Mobile Hamburger Button -->
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        (click)="toggleMobileMenu()"
+        [class.active]="isMobileMenuOpen()"
+        aria-label="Toggle menu">
+        <span class="burger-bar top"></span>
+        <span class="burger-bar mid"></span>
+        <span class="burger-bar bot"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer Menu -->
+  @if (isMobileMenuOpen()) {
+    <div class="mobile-drawer animate-fade-in">
+      <nav class="mobile-nav">
+        <a
+          href="#gallery"
+          (click)="navigateTo('#gallery'); $event.preventDefault()"
+          class="mobile-link">
+          <span class="mobile-num">01</span>
+          <span class="mobile-title">WORKS</span>
+        </a>
+        <a
+          href="#about"
+          (click)="navigateTo('#about'); $event.preventDefault()"
+          class="mobile-link">
+          <span class="mobile-num">02</span>
+          <span class="mobile-title">STORY</span>
+        </a>
+        <a
+          href="#contact"
+          (click)="navigateTo('#contact'); $event.preventDefault()"
+          class="mobile-link">
+          <span class="mobile-num">03</span>
+          <span class="mobile-title">CONNECT</span>
+        </a>
+      </nav>
+
+      <div class="mobile-drawer-footer">
+        <p class="mobile-contact-note">Inquiries: gururaja1701@gmail.com</p>
+        <p class="mobile-ig">Instagram: @raja.raw.captures</p>
+      </div>
+    </div>
+  }
+</header>

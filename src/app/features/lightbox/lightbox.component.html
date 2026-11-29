@@ -1,0 +1,149 @@
+@if (photoService.activePhoto(); as photo) {
+  <div
+    class="lightbox-backdrop"
+    [style.--ambient-glow]="ambientGlow()"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="photo.title">
+    
+    <!-- Soft Luminous Ambient Color Halo behind photo -->
+    <div class="ambient-glow-halo" aria-hidden="true"></div>
+
+    <!-- Shutter Blades & Flash Transition -->
+    @if (config.ENABLE_SHUTTER && isShutterFiring()) {
+      <div class="camera-shutter-flash" aria-hidden="true">
+        <div class="shutter-blade blade-top"></div>
+        <div class="shutter-blade blade-bottom"></div>
+        <div class="shutter-sensor-flash"></div>
+      </div>
+    }
+
+    <!-- Top Bar Controls (Fixed Width 100% with 24px Padding) -->
+    <div class="lightbox-topbar">
+      <div class="topbar-info">
+        <span class="counter-badge">
+          {{ (photoService.currentIndex() + 1) < 10 ? '0' + (photoService.currentIndex() + 1) : (photoService.currentIndex() + 1) }}
+          /
+          {{ photoService.lightboxList().length < 10 ? '0' + photoService.lightboxList().length : photoService.lightboxList().length }}
+        </span>
+        <span class="photo-category-tag">{{ photo.category }}</span>
+        @if (config.ENABLE_SHUTTER && photo.metadata?.shutterSpeed) {
+          <span class="shutter-tag">SHUTTER {{ photo.metadata?.shutterSpeed }}</span>
+        }
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Audio Mute Toggle Button -->
+        <button
+          type="button"
+          class="ctrl-btn"
+          (click)="toggleMute()"
+          [title]="isMuted() ? 'Unmute camera shutter sound (M)' : 'Mute camera shutter sound (M)'"
+          aria-label="Toggle camera shutter sound">
+          @if (isMuted()) {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ctrl-icon">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ctrl-icon">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          }
+        </button>
+
+        <!-- Zoom Toggle Button -->
+        <button
+          type="button"
+          class="ctrl-btn"
+          (click)="toggleZoom()"
+          [class.active]="isZoomed()"
+          title="Toggle Zoom (Z)"
+          aria-label="Toggle Zoom">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ctrl-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            @if (isZoomed()) {
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            } @else {
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            }
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <!-- Close Button -->
+        <button
+          type="button"
+          class="ctrl-btn close-btn"
+          (click)="close()"
+          (mouseenter)="onHover(true, 'close')"
+          (mouseleave)="onHover(false)"
+          title="Close (Esc)"
+          aria-label="Close Lightbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ctrl-icon">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Lightbox Stage (Full Viewport Focus) -->
+    <div class="lightbox-stage" (click)="close()">
+      <!-- Prev Arrow (Anchored on Left Margin) -->
+      <button
+        type="button"
+        class="nav-arrow nav-prev"
+        (click)="prev(); $event.stopPropagation()"
+        (mouseenter)="onHover(true)"
+        (mouseleave)="onHover(false)"
+        aria-label="Previous photograph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Main Photo Frame -->
+      <div
+        class="image-container"
+        (click)="$event.stopPropagation()"
+        [class.is-zoomed]="isZoomed()">
+        
+        <!-- Blur-up placeholder while high-res loads -->
+        @if (photo.blurDataUrl && !imageLoaded()) {
+          <div
+            class="lightbox-blur-bg"
+            [style.background-image]="'url(' + photo.blurDataUrl + ')'">
+          </div>
+        }
+
+        <img
+          #imgRef
+          [src]="photo.path"
+          [alt]="photo.title"
+          class="lightbox-img"
+          [class.loaded]="imageLoaded()"
+          (load)="onImageLoaded(imgRef)"
+          (click)="toggleZoom()" />
+      </div>
+
+      <!-- Next Arrow (Anchored on Right Margin) -->
+      <button
+        type="button"
+        class="nav-arrow nav-next"
+        (click)="next(); $event.stopPropagation()"
+        (mouseenter)="onHover(true)"
+        (mouseleave)="onHover(false)"
+        aria-label="Next photograph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+}

@@ -1,0 +1,334 @@
+<section
+  id="hero"
+  class="hero-section"
+  [class.is-intro]="introPhase() === 'intro'"
+  [class.is-revealed]="introPhase() === 'revealed'"
+  [class.is-dragging]="isDragging()"
+  [style.--hero-autoplay-ms]="config.HERO_AUTOPLAY_MS + 'ms'"
+  aria-roledescription="carousel"
+  aria-label="Featured Photography Slideshow"
+  (pointerenter)="onPointerEnter($event)"
+  (pointerleave)="onPointerLeave($event)"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)">
+
+  <!-- Phase 1: Name Intro Overlay (first 2.5s centered on dark background, shrinks/moves up on reveal) -->
+  @if (config.HERO_INTRO_NAME) {
+    <div
+      class="hero-name-intro"
+      [class.phase-intro]="introPhase() === 'intro'"
+      [class.phase-revealed]="introPhase() === 'revealed'"
+      aria-hidden="true">
+      <div class="intro-name-row">
+        @for (letter of introLetters; track $index) {
+          <span
+            class="intro-letter"
+            [style.animation-delay]="($index * 70) + 'ms'">{{ letter }}</span>
+        }
+      </div>
+      <div class="intro-sub">VISUAL STORYTELLER</div>
+    </div>
+  }
+
+  <!-- Background Slideshow Stage (Preloads Slide 0 hidden behind intro) -->
+  <div class="hero-bg-wrapper" aria-live="polite">
+    <span class="sr-only">
+      Slide {{ currentIndex() + 1 }} of {{ heroes().length || 1 }}
+    </span>
+
+    @if (heroes().length > 0) {
+      <div
+        class="hero-slides-track"
+        [class.focus-hunting]="isFocusHunting() && introPhase() === 'revealed'"
+        [class.focus-locked]="isFocusLocked() && introPhase() === 'revealed'"
+        [style.transform]="'translate3d(' + dragDeltaX() + 'px, 0, 0)'">
+
+        @for (slide of heroes(); track slide.id; let idx = $index) {
+          <div
+            class="hero-slide"
+            [class.active]="idx === currentIndex() && introPhase() === 'revealed'"
+            [attr.aria-hidden]="idx !== currentIndex()">
+
+            <!-- Blur-up Placeholder (Prevents Layout Shift & Flash) -->
+            <div
+              class="hero-blur-placeholder"
+              [style.background-image]="slide.blurDataUrl ? 'url(' + slide.blurDataUrl + ')' : null"
+              [style.background-color]="slide.dominantColor || '#0a0b0e'">
+            </div>
+
+            <!-- Ken Burns Wrapper (only runs when duration >= 3000ms and reduced-motion off) -->
+            <div
+              class="hero-media-frame"
+              [class.ken-burns]="idx === currentIndex() && introPhase() === 'revealed' && enableKenBurns()"
+              [style.animation-play-state]="isPaused() ? 'paused' : 'running'">
+              <picture class="hero-picture">
+                <source
+                  media="(max-width: 768px)"
+                  [srcset]="slide.mobilePath || slide.path"
+                  sizes="100vw"
+                  type="image/webp" />
+                <img
+                  [src]="slide.path"
+                  [srcset]="(slide.mobilePath || slide.path) + ' 1200w, ' + slide.path + ' 2400w'"
+                  sizes="100vw"
+                  [alt]="slide.title"
+                  class="hero-slide-img"
+                  [class.is-portrait]="slide.orientation === 'portrait'"
+                  [class.is-loaded]="loadedSlideIndices().has(idx)"
+                  [attr.fetchpriority]="idx === 0 ? 'high' : null"
+                  [attr.loading]="idx === 0 || prefetchedIndices().has(idx) ? 'eager' : 'lazy'"
+                  decoding="async"
+                  draggable="false"
+                  (load)="onSlideLoaded(idx)" />
+              </picture>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="hero-media hero-placeholder"></div>
+    }
+
+    <!-- Camera Viewfinder Overlay (Positioned below header via --header-h) -->
+    @if (config.ENABLE_VIEWFINDER) {
+      <div
+        class="camera-viewfinder-overlay"
+        [class.is-visible]="introPhase() === 'revealed'"
+        aria-hidden="true">
+        <!-- 4 Thin Amber Corner Brackets -->
+        <div class="viewfinder-corner corner-tl"></div>
+        <div class="viewfinder-corner corner-tr"></div>
+        <div class="viewfinder-corner corner-bl"></div>
+        <div class="viewfinder-corner corner-br"></div>
+
+        <!-- Rule-of-Thirds Grid Lines -->
+        <div class="thirds-grid">
+          <div class="grid-line line-h1"></div>
+          <div class="grid-line line-h2"></div>
+          <div class="grid-line line-v1"></div>
+          <div class="grid-line line-v2"></div>
+        </div>
+
+        <!-- Optical Center Focus Reticle Box -->
+        <div
+          class="center-focus-box"
+          [class.hunting]="isFocusHunting()"
+          [class.locked]="isFocusLocked()">
+          <span class="focus-bracket bracket-tl"></span>
+          <span class="focus-bracket bracket-tr"></span>
+          <span class="focus-bracket bracket-bl"></span>
+          <span class="focus-bracket bracket-br"></span>
+          <span class="focus-dot"></span>
+          <span class="af-indicator">{{ isFocusHunting() ? 'AF-SEARCH...' : 'AF-LOCK ◉' }}</span>
+        </div>
+
+        <!-- Viewfinder Live HUD (Mono Font) -->
+        <div class="viewfinder-hud">
+          <div class="hud-group hud-top-left">
+            <span class="hud-badge rec-pulse">● LIVE</span>
+            <span class="hud-item">[AF-C] SINGLE-PT</span>
+            <span class="hud-item">RAW 14-BIT</span>
+          </div>
+
+          <div class="hud-group hud-top-right">
+            <span class="hud-item battery-status">BAT 97% [▮▮▮▯]</span>
+            <span class="hud-item">REM: 1.8k</span>
+            <span class="hud-pill">35MM FULL FRAME</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Cinematic Vignettes & Gradients -->
+    <div class="hero-vignette"></div>
+    <div class="hero-gradient-bottom"></div>
+  </div>
+
+  <!-- Hero Content -->
+  <div class="hero-container container" [class.content-visible]="introPhase() === 'revealed'">
+    <div class="hero-text-block">
+      <!-- Eyebrow Signature -->
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        <span class="badge-text">RAJAGURU • VISUAL STORYTELLER & PHOTOGRAPHER</span>
+      </div>
+
+      <!-- Main Headline -->
+      <h1 class="hero-title">
+        <span class="title-line">CAPTURING THE</span>
+        <span class="title-line highlight-serif">UNSEEN SPIRIT</span>
+      </h1>
+
+      <!-- Thin Amber 5s Slideshow Progress Bar Under Title -->
+      @if (heroes().length > 1) {
+        <div class="hero-progress-track" aria-hidden="true">
+          <div
+            class="hero-progress-fill"
+            [style.transform]="'scaleX(' + slideProgress() + ')'">
+          </div>
+        </div>
+      }
+
+      <!-- Subtitle -->
+      <p class="hero-subtitle">
+        Atmospheric fine-art landscapes, candid human moments, and untamed natural narratives preserved through light and shadow.
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="hero-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="scrollTo('#gallery')"
+          (mouseenter)="onHover(true, 'WORKS')"
+          (mouseleave)="onHover(false)">
+          <span class="btn-text">EXPLORE GALLERY</span>
+          <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-glass"
+          (click)="scrollTo('#about')"
+          (mouseenter)="onHover(true, 'STORY')"
+          (mouseleave)="onHover(false)">
+          <span class="btn-text">THE ARTIST</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Slideshow Controls + EXIF Mini-Card -->
+    <div class="hero-specs-wrapper">
+      @if (heroes().length > 0) {
+        <div class="hero-controls" aria-label="Hero Slideshow Controls">
+          <span class="slide-counter">{{ formattedCounter() }}</span>
+
+          @if (heroes().length > 1) {
+            <div class="controls-nav-group">
+              <!-- Desktop Prev Button -->
+              <button
+                type="button"
+                class="hero-arrow-btn desktop-only-arrow"
+                (click)="prevSlide()"
+                (mouseenter)="onHover(true, 'PREV')"
+                (mouseleave)="onHover(false)"
+                aria-label="Previous hero slide">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+
+              <!-- Dot Indicators -->
+              <div class="hero-dots" role="tablist" aria-label="Choose a hero slide">
+                @for (slide of heroes(); track slide.id; let idx = $index) {
+                  <button
+                    type="button"
+                    class="hero-dot"
+                    [class.active]="idx === currentIndex()"
+                    (click)="goToSlide(idx)"
+                    (mouseenter)="onHover(true, 'SLIDE ' + padTwo(idx + 1))"
+                    (mouseleave)="onHover(false)"
+                    [attr.aria-label]="'Go to slide ' + (idx + 1) + ' of ' + heroes().length"
+                    [attr.aria-current]="idx === currentIndex() ? 'true' : null">
+                  </button>
+                }
+              </div>
+
+              <!-- Desktop Next Button -->
+              <button
+                type="button"
+                class="hero-arrow-btn desktop-only-arrow"
+                (click)="nextSlide()"
+                (mouseenter)="onHover(true, 'NEXT')"
+                (mouseleave)="onHover(false)"
+                aria-label="Next hero slide">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+
+              <!-- Pause / Play Toggle Button (Accessible on all screen sizes) -->
+              <button
+                type="button"
+                class="hero-arrow-btn hero-play-pause-btn"
+                (click)="togglePlayPause()"
+                (mouseenter)="onHover(true, isUserPaused() ? 'PLAY' : 'PAUSE')"
+                (mouseleave)="onHover(false)"
+                [attr.aria-label]="isUserPaused() ? 'Play slideshow' : 'Pause slideshow'"
+                [attr.aria-pressed]="isUserPaused()">
+                @if (isUserPaused()) {
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                  </svg>
+                }
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- EXIF Mini-Card (Gracefully hidden if metadata absent) -->
+      @if (currentSlide(); as photo) {
+        @if (hasSlideExif()) {
+          <div
+            class="hero-specs-card"
+            (click)="openFeatured()"
+            (mouseenter)="onHover(true, 'VIEW')"
+            (mouseleave)="onHover(false)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="openFeatured()"
+            aria-label="View featured photo in high resolution">
+            <div class="specs-header">
+              <span class="specs-tag">FEATURED {{ (photo.orientation || 'CAPTURE') | uppercase }}</span>
+              @if (photo.dateTaken || photo.timeTaken) {
+                <span class="specs-location">{{ photo.dateTaken }}@if (photo.timeTaken) { • {{ photo.timeTaken }} }</span>
+              }
+            </div>
+            <div class="specs-title">{{ photo.title }}</div>
+            <div class="specs-exif">
+              @if (photo.metadata?.camera) {
+                <span class="exif-item">{{ photo.metadata?.camera }}</span>
+              }
+              @if (photo.metadata?.focalLength) {
+                <span class="exif-dot">•</span>
+                <span class="exif-item">{{ photo.metadata?.focalLength }}</span>
+              }
+              @if (photo.metadata?.aperture) {
+                <span class="exif-dot">•</span>
+                <span class="exif-item">{{ photo.metadata?.aperture }}</span>
+              }
+              @if (photo.metadata?.shutterSpeed) {
+                <span class="exif-dot">•</span>
+                <span class="exif-item">{{ photo.metadata?.shutterSpeed }}</span>
+              }
+              @if (photo.metadata?.iso) {
+                <span class="exif-dot">•</span>
+                <span class="exif-item">ISO {{ photo.metadata?.iso }}</span>
+              }
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Animated Scroll Down Cue -->
+  <div
+    class="hero-scroll-indicator"
+    [class.visible]="introPhase() === 'revealed'"
+    (click)="scrollTo('#gallery')">
+    <div class="scroll-mouse">
+      <div class="scroll-wheel"></div>
+    </div>
+    <span class="scroll-text">SCROLL TO DISCOVER</span>
+  </div>
+</section>

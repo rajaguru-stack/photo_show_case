@@ -1,0 +1,109 @@
+<section id="about" class="about-section" aria-label="About Photographer Rajaguru">
+  <div class="container">
+    <div class="about-grid">
+      <!-- Left Column: Portrait & Visual Frame -->
+      <div class="portrait-column">
+        <div class="portrait-frame-wrapper">
+          <div class="portrait-backdrop-accent"></div>
+          
+          <div
+            class="portrait-card"
+            (mouseenter)="onHover(true)"
+            (mouseleave)="onHover(false)"
+            (click)="openPortrait()"
+            role="button"
+            tabindex="0"
+            aria-label="View portrait photo in lightbox">
+            @if (portraitPhoto(); as portrait) {
+              <img
+                [src]="portrait.thumbPath || portrait.path"
+                [alt]="portrait.title || 'Rajaguru in the field'"
+                width="600"
+                height="750"
+                loading="lazy"
+                class="portrait-img" />
+            }
+
+            <div class="portrait-caption">
+              <span class="caption-name">RAJAGURU</span>
+              <span class="caption-role">Photographer • Visual Storyteller</span>
+              <span class="caption-loc">Based in India, Available Worldwide</span>
+            </div>
+          </div>
+
+          <!-- Floating Experience Pill -->
+          <div class="floating-badge">
+            <span class="badge-num">RAW</span>
+            <span class="badge-txt">Unfiltered Storytelling</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Biography & Philosophy -->
+      <div class="story-column">
+        <div class="about-header-wrap">
+          <!-- Generative Kolam Line-Art Accent behind Story Title -->
+          <app-kolam-accent [variant]="'title'" [size]="280"></app-kolam-accent>
+
+          <div class="section-badge">
+            <span class="badge-dot"></span>
+            <span class="badge-text">BEHIND THE VIEWFINDER</span>
+          </div>
+
+          <h2 class="about-title" appTitleReveal>
+            SEEKING POETRY IN THE UNGUARDED MOMENT
+          </h2>
+        </div>
+
+        <div class="story-content">
+          <p class="story-lead">
+            I am Rajaguru, a visual storyteller driven by the transient harmony between raw natural drama and authentic human connection.
+          </p>
+
+          <p class="story-body">
+            My work is rooted in patient observation. Whether waiting out sub-zero blizzards across high Himalayan passes, navigating the smoke-laden dawn alleys of Varanasi, or tracking the solitary heartbeat of an endangered predator through deep teak forests, I strive to render each frame not merely as a record, but as an evocative emotional experience.
+          </p>
+
+          <p class="story-body">
+            I believe photographs should breathe. By honoring natural available light, deep cinematic shadow tones, and intimate proximity, my imagery invites you into a silent sanctuary where time pauses.
+          </p>
+        </div>
+
+        <!-- Milestones Row -->
+        <div class="milestones-row">
+          @for (m of milestones; track m.label) {
+            <div class="milestone-item">
+              <span class="milestone-number">{{ m.number }}</span>
+              <span class="milestone-label">{{ m.label }}</span>
+            </div>
+          }
+        </div>
+
+        <!-- Gear Arsenal Section -->
+        <div class="gear-section">
+          <h3 class="gear-title">OPTICAL ARSENAL</h3>
+          <div class="gear-grid">
+            @for (gear of gearList; track gear.name) {
+              <div class="gear-card">
+                <span class="gear-name">{{ gear.name }}</span>
+                <span class="gear-role">{{ gear.role }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Connect Trigger -->
+        <div class="about-cta">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="scrollTo('#contact')"
+            (mouseenter)="onHover(true)"
+            (mouseleave)="onHover(false)">
+            START A COLLABORATION
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

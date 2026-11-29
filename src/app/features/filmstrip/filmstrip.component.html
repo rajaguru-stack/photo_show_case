@@ -1,0 +1,177 @@
+@if (config.ENABLE_FILMSTRIP || config.ENABLE_CONTACT_SHEET) {
+  <section id="filmstrip" class="filmstrip-section" aria-label="35mm Filmstrip and Contact Sheet">
+    <div class="container">
+      <!-- Section Header -->
+      <div class="filmstrip-header">
+        <div class="section-badge">
+          <span class="badge-dot"></span>
+          <span class="badge-text">ANALOG CHRONICLES</span>
+        </div>
+
+        <h2 class="filmstrip-title" appTitleReveal>
+          35MM CONTINUOUS ROLL & PROOF ARCHIVE
+        </h2>
+
+        <p class="filmstrip-desc">
+          Uncut optical celluloid capturing the raw cadence of each expedition, alongside grease-pencil curated darkroom contact sheets.
+        </p>
+
+        <!-- View Mode Switcher Toggle -->
+        @if (config.ENABLE_CONTACT_SHEET) {
+          <div class="view-mode-bar" role="tablist" aria-label="Filmstrip or Contact Sheet view">
+            <button
+              type="button"
+              class="mode-btn"
+              [class.active]="viewMode() === 'filmstrip'"
+              (click)="setViewMode('filmstrip')"
+              (mouseenter)="onHover(true)"
+              (mouseleave)="onHover(false)"
+              role="tab"
+              [attr.aria-selected]="viewMode() === 'filmstrip'">
+              <span class="mode-icon">🎞️</span>
+              <span class="mode-label">35MM FILMSTRIP</span>
+            </button>
+
+            <button
+              type="button"
+              class="mode-btn"
+              [class.active]="viewMode() === 'contact-sheet'"
+              (click)="setViewMode('contact-sheet')"
+              (mouseenter)="onHover(true)"
+              (mouseleave)="onHover(false)"
+              role="tab"
+              [attr.aria-selected]="viewMode() === 'contact-sheet'">
+              <span class="mode-icon">▦</span>
+              <span class="mode-label">CONTACT PROOF SHEET</span>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- VIEW 1: 35mm Continuous Roll Filmstrip -->
+    @if (viewMode() === 'filmstrip') {
+      <div
+        class="filmstrip-viewport"
+        [style.--scroll-progress]="scrollProgress()">
+        
+        <div #filmTrack class="filmstrip-track">
+          @for (photo of photoService.allPhotos(); track photo.id; let idx = $index) {
+            <div
+              class="film-frame-cell"
+              (click)="onPhotoClick(photo)"
+              (mouseenter)="onPhotoHover(true, photo)"
+              (mouseleave)="onPhotoHover(false)"
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="'Frame ' + (idx + 1) + ': ' + photo.title">
+              
+              <!-- Top Sprocket Edge Margin -->
+              <div class="sprocket-margin sprocket-top">
+                <span class="sprocket-hole"></span>
+                <span class="film-code">KODAK 500T</span>
+                <span class="sprocket-hole"></span>
+                <span class="frame-tag">{{ idx + 1 }}A</span>
+                <span class="sprocket-hole"></span>
+              </div>
+
+              <!-- Negative Film Frame Window -->
+              <div class="film-window">
+                <img
+                  [src]="photo.thumbPath || photo.path"
+                  [alt]="photo.title"
+                  loading="lazy"
+                  class="film-frame-img" />
+                
+                <div class="film-frame-badge">
+                  <span class="badge-exp">{{ photo.metadata?.shutterSpeed }}</span>
+                  <span class="badge-f">{{ photo.metadata?.aperture }}</span>
+                </div>
+              </div>
+
+              <!-- Bottom Sprocket Edge Margin -->
+              <div class="sprocket-margin sprocket-bottom">
+                <span class="sprocket-hole"></span>
+                <span class="film-dots">▪ ▪ ▪</span>
+                <span class="sprocket-hole"></span>
+                <span class="film-safety">SAFETY FILM</span>
+                <span class="sprocket-hole"></span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- VIEW 2: Darkroom Contact Proof Sheet with Grease-Pencil Circles -->
+    @if (viewMode() === 'contact-sheet') {
+      <div class="container">
+        <div class="contact-sheet-board">
+          <!-- Darkroom Ledger Header -->
+          <div class="contact-ledger-header">
+            <div class="ledger-brand">
+              <span class="ledger-title">RAJAGURU ARCHIVES — PROOF SHEET NO. 04</span>
+              <span class="ledger-meta">FORMAT: 35MM FULL FRAME • EMULSION: KODAK 500T • DEV: D-76</span>
+            </div>
+            <div class="ledger-legend">
+              <span class="legend-circle"></span>
+              <span class="legend-text">AMBER GREASE-PENCIL CURATOR SELECTS</span>
+            </div>
+          </div>
+
+          <!-- Tight Contact Sheet Grid -->
+          <div class="contact-grid">
+            @for (photo of photoService.allPhotos(); track photo.id; let idx = $index) {
+              <div
+                class="contact-cell"
+                [class.has-selection]="favouritePhotoIds().has(photo.id)"
+                (click)="onPhotoClick(photo)"
+                (mouseenter)="onPhotoHover(true, photo)"
+                (mouseleave)="onPhotoHover(false)"
+                role="button"
+                tabindex="0"
+                [attr.aria-label]="photo.title + ' (Contact Print ' + (idx + 1) + ')'">
+                
+                <!-- Frame Number in Margin -->
+                <div class="contact-frame-num">
+                  <span>{{ idx < 9 ? '0' + (idx + 1) : (idx + 1) }}</span>
+                </div>
+
+                <!-- Print Image Box -->
+                <div class="contact-img-wrap">
+                  <img
+                    [src]="photo.thumbPath || photo.path"
+                    [alt]="photo.title"
+                    loading="lazy"
+                    class="contact-thumb" />
+
+                  <!-- Hand-Drawn Amber Grease-Pencil Circle for Favorites (Animated SVG) -->
+                  @if (favouritePhotoIds().has(photo.id)) {
+                    <svg viewBox="0 0 100 100" class="grease-pencil-circle" aria-hidden="true">
+                      <!-- Organic Hand-Drawn Loop Path -->
+                      <path
+                        d="M 18,52 C 16,30 35,14 55,15 C 75,16 92,30 88,54 C 84,78 65,88 42,86 C 22,84 12,68 15,50 C 18,34 32,22 48,22"
+                        fill="none"
+                        stroke="var(--accent)"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="grease-stroke" />
+                      <!-- Star / Tick in Corner -->
+                      <circle cx="82" cy="22" r="3" fill="var(--accent-light)" />
+                    </svg>
+                  }
+                </div>
+
+                <div class="contact-caption">
+                  <span class="caption-time">{{ photo.timeTaken }}</span>
+                  <span class="caption-tag">{{ photo.category }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+}

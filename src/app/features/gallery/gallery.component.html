@@ -1,0 +1,125 @@
+<section id="gallery" class="gallery-section" aria-label="Photography Portfolio Gallery">
+  <div class="container">
+    <!-- Gallery Section Header -->
+    <div class="gallery-header">
+      <!-- Generative Kolam Line-Art Accent behind Title -->
+      <app-kolam-accent [variant]="'mandala'" [size]="340"></app-kolam-accent>
+
+      <div class="section-badge">
+        <span class="badge-dot"></span>
+        <span class="badge-text">CURATED PORTFOLIO</span>
+      </div>
+
+      <h2 class="gallery-title" appTitleReveal>
+        VISUAL ESSAYS & CAPTURED ESSENCE
+      </h2>
+
+      <p class="gallery-desc">
+        A selected collection spanning remote high-altitude frontiers, dusk ceremonies, raw street humanity, and elusive wildlife.
+      </p>
+
+      <!-- Category Filter Chips -->
+      <div class="filter-bar" role="tablist" aria-label="Filter photos by category">
+        @for (cat of photoService.categories(); track cat) {
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="photoService.selectedCategory() === cat"
+            (click)="photoService.setCategory(cat)"
+            (mouseenter)="onChipHover(true)"
+            (mouseleave)="onChipHover(false)"
+            role="tab"
+            [attr.aria-selected]="photoService.selectedCategory() === cat">
+            <span class="chip-label">{{ getCategoryLabel(cat) }}</span>
+            <span class="chip-count">{{ getCategoryCount(cat) }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Masonry Dynamic Layout -->
+    @if (photoService.isLoading()) {
+      <div class="gallery-loading">
+        <div class="loading-spinner"></div>
+        <p>Loading visual archives...</p>
+      </div>
+    } @else if (photoService.filteredPhotos().length === 0) {
+      <div class="empty-state">
+        <p>No photographs found in this collection.</p>
+      </div>
+    } @else {
+      <div class="masonry-grid">
+        @for (photo of photoService.filteredPhotos(); track photo.id; let idx = $index) {
+          <article
+            class="photo-card"
+            [attr.data-id]="photo.id"
+            [style.--col-index]="idx % 3"
+            [style.--dominant-color]="photo.dominantColor || '#12141a'"
+            [class.developing]="!developedPhotos()[photo.id] && config.ENABLE_DARKROOM_DEVELOP"
+            [class.developed]="developedPhotos()[photo.id] || !config.ENABLE_DARKROOM_DEVELOP"
+            (click)="onPhotoClick(photo)"
+            (mouseenter)="onPhotoHover(true, photo)"
+            (mouseleave)="onPhotoHover(false)"
+            tabindex="0"
+            role="button"
+            (keydown.enter)="onPhotoClick(photo)"
+            [attr.aria-label]="'View photo: ' + photo.title">
+            
+            <div
+              class="photo-media-wrapper darkroom-tray"
+              [style.aspect-ratio]="photo.aspectRatio || '1.5'">
+              
+              <!-- Chemical Wash Shimmer Overlay during darkroom develop -->
+              @if (config.ENABLE_DARKROOM_DEVELOP) {
+                <div class="chemical-wash-layer" aria-hidden="true"></div>
+              }
+
+              <!-- Blur-Up Placeholder -->
+              @if (photo.blurDataUrl) {
+                <div
+                  class="blur-placeholder"
+                  [style.background-image]="'url(' + photo.blurDataUrl + ')'"
+                  [class.loaded]="loadedImages()[photo.id]">
+                </div>
+              }
+
+              <!-- High-Res / Thumbnail Image with Darkroom Develop Transition -->
+              <img
+                [src]="photo.thumbPath || photo.path"
+                [alt]="photo.title"
+                [width]="photo.width"
+                [height]="photo.height"
+                loading="lazy"
+                decoding="async"
+                class="photo-img develop-film"
+                [class.is-loaded]="loadedImages()[photo.id]"
+                (load)="onImageLoad(photo.id)" />
+
+              <!-- Card Glass Overlay with Metadata -->
+              <div class="card-overlay">
+                <div class="overlay-top">
+                  <span class="category-pill">{{ photo.orientation || photo.category }}</span>
+                  <span class="year-pill">{{ photo.dateTaken }}</span>
+                </div>
+
+                <div class="overlay-bottom">
+                  <h3 class="card-title">{{ photo.title }}</h3>
+                  <div class="card-meta">
+                    <span class="meta-location">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="loc-icon">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                      </svg>
+                      {{ photo.timeTaken }} • {{ photo.metadata?.camera }}
+                    </span>
+                    <span class="meta-gear">{{ photo.metadata?.aperture }} • {{ photo.metadata?.shutterSpeed }} • ISO {{ photo.metadata?.iso }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
