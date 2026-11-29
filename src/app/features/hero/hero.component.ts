@@ -42,9 +42,6 @@ export class HeroComponent implements OnInit, OnDestroy {
   readonly introLetters = 'RAJAGURU'.split('');
 
   readonly introPhase = signal<HeroIntroPhase>('intro');
-  readonly isFocusHunting = signal<boolean>(false);
-  readonly isFocusLocked = signal<boolean>(false);
-  readonly slideProgress = signal<number>(0); // 0 to 1
   readonly loadedSlideIndices = signal<Set<number>>(new Set());
   readonly prefetchedIndices = signal<Set<number>>(new Set([0]));
   readonly dragDeltaX = signal<number>(0);
@@ -68,12 +65,6 @@ export class HeroComponent implements OnInit, OnDestroy {
     const list = this.heroes();
     if (list.length === 0) return null;
     return list[this.currentIndex()] ?? list[0];
-  });
-
-  readonly hasSlideExif = computed<boolean>(() => {
-    const meta = this.currentSlide()?.metadata;
-    if (!meta) return false;
-    return !!(meta.camera || meta.focalLength || meta.aperture || meta.shutterSpeed || meta.iso);
   });
 
   readonly formattedCounter = computed<string>(() => {
@@ -103,10 +94,7 @@ export class HeroComponent implements OnInit, OnDestroy {
 
   private introStarted = false;
   private introTimer: ReturnType<typeof setTimeout> | null = null;
-  private focusTimer: ReturnType<typeof setTimeout> | null = null;
   private autoplayTimer: ReturnType<typeof setTimeout> | null = null;
-  private progressRafId: number | null = null;
-  private slideStartTime = 0;
   private swipeStartX = 0;
   private swipeStartY = 0;
   private activePointerId: number | null = null;
@@ -156,16 +144,6 @@ export class HeroComponent implements OnInit, OnDestroy {
         }
       });
     });
-
-    // Trigger optical autofocus-hunt when active slide changes
-    effect(() => {
-      this.currentIndex();
-      const list = this.heroes();
-      const phase = this.introPhase();
-      if (list.length > 0 && phase === 'revealed') {
-        untracked(() => this.triggerFocusPull());
-      }
-    });
   }
 
   ngOnInit(): void {
@@ -193,8 +171,6 @@ export class HeroComponent implements OnInit, OnDestroy {
     this.introPhase.set('revealed');
     this.isHovered.set(false);
     this.isDragging.set(false);
-    this.slideProgress.set(0);
-    this.triggerFocusPull();
     this.cdr.markForCheck();
     this.scheduleNextSlide();
   }
@@ -265,15 +241,10 @@ export class HeroComponent implements OnInit, OnDestroy {
       clearTimeout(this.autoplayTimer);
       this.autoplayTimer = null;
     }
-    if (this.progressRafId !== null && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(this.progressRafId);
-      this.progressRafId = null;
-    }
   }
 
   private scheduleNextSlide(): void {
     this.clearAutoplayTimer();
-    this.slideProgress.set(0);
 
     if (this.isPaused()) {
       return;
@@ -282,32 +253,11 @@ export class HeroComponent implements OnInit, OnDestroy {
     const duration = this.config.HERO_AUTOPLAY_MS;
     if (!duration || duration <= 0) return;
 
-    this.slideStartTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
-
     this.autoplayTimer = setTimeout(() => {
       this.ngZone.run(() => {
         this.onAutoplayTick();
       });
     }, duration);
-
-    this.startProgressLoop(duration);
-  }
-
-  private startProgressLoop(duration: number): void {
-    if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') return;
-
-    const step = (now: number) => {
-      if (this.isPaused() || this.autoplayTimer === null) return;
-      const elapsed = Math.max(0, now - this.slideStartTime);
-      this.ngZone.run(() => {
-        this.slideProgress.set(Math.min(1, elapsed / duration));
-      });
-      if (elapsed < duration) {
-        this.progressRafId = requestAnimationFrame(step);
-      }
-    };
-
-    this.progressRafId = requestAnimationFrame(step);
   }
 
   private onAutoplayTick(): void {
@@ -368,7 +318,6 @@ export class HeroComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
     if (this.isUserPaused()) {
       this.clearAutoplayTimer();
-      this.slideProgress.set(0);
     } else {
       this.scheduleNextSlide();
     }
@@ -394,7 +343,6 @@ export class HeroComponent implements OnInit, OnDestroy {
     if (event.pointerType === 'mouse') {
       this.isHovered.set(true);
       this.clearAutoplayTimer();
-      this.slideProgress.set(0);
     }
   }
 
@@ -411,7 +359,7 @@ export class HeroComponent implements OnInit, OnDestroy {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
 
     const target = event.target as HTMLElement | null;
-    if (target?.closest('button, a, .hero-specs-card, .hero-controls')) {
+    if (target?.closest('button, a, .hero-controls')) {
       return;
     }
 
@@ -483,27 +431,6 @@ export class HeroComponent implements OnInit, OnDestroy {
     }
   }
 
-  triggerFocusPull(): void {
-    if (!this.config.ENABLE_VIEWFINDER || this.prefersReducedMotion()) {
-      this.isFocusHunting.set(false);
-      this.isFocusLocked.set(true);
-      return;
-    }
-
-    if (this.focusTimer) clearTimeout(this.focusTimer);
-
-    this.isFocusHunting.set(true);
-    this.isFocusLocked.set(false);
-
-    this.focusTimer = setTimeout(() => {
-      this.ngZone.run(() => {
-        this.isFocusHunting.set(false);
-        this.isFocusLocked.set(true);
-        this.cdr.markForCheck();
-      });
-    }, 550);
-  }
-
   scrollTo(target: string): void {
     this.scrollService.scrollTo(target);
   }
@@ -516,20 +443,12 @@ export class HeroComponent implements OnInit, OnDestroy {
     }
   }
 
-  openFeatured(): void {
-    const photo = this.currentSlide();
-    if (photo) {
-      this.photoService.openLightbox(photo);
-    }
-  }
-
   padTwo(n: number): string {
     return n < 10 ? `0${n}` : `${n}`;
   }
 
   ngOnDestroy(): void {
     if (this.introTimer) clearTimeout(this.introTimer);
-    if (this.focusTimer) clearTimeout(this.focusTimer);
     this.clearAutoplayTimer();
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.visibilityHandler);
