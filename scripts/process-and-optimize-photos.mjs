@@ -3,8 +3,9 @@ import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import sharp from 'sharp';
 import exifr from 'exifr';
+
+let sharp = null;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,6 +54,37 @@ async function ensureDir(dirPath) {
   }
 }
 
+function hasValidPrebuiltManifest() {
+  try {
+    if (!fs.existsSync(OUTPUT_JSON_SRC) || !fs.existsSync(OUTPUT_JSON_PUBLIC)) return false;
+    const manifest = JSON.parse(fs.readFileSync(OUTPUT_JSON_SRC, 'utf8'));
+    if (!Array.isArray(manifest.photos) || !Array.isArray(manifest.heroes)) return false;
+
+    const heroFiles = fs.existsSync(HEROS_INPUT_DIR)
+      ? fs.readdirSync(HEROS_INPUT_DIR).filter((f) => SUPPORTED_EXTS.includes(path.extname(f).toLowerCase()))
+      : [];
+    const galleryFiles = fs.existsSync(INPUT_DIR)
+      ? fs.readdirSync(INPUT_DIR).filter((f) => SUPPORTED_EXTS.includes(path.extname(f).toLowerCase()))
+      : [];
+
+    if (manifest.heroes.length !== heroFiles.length || manifest.photos.length !== galleryFiles.length) {
+      return false;
+    }
+
+    for (const h of manifest.heroes) {
+      if (!h.path || !fs.existsSync(path.join(rootDir, 'src', h.path))) return false;
+      if (h.mobilePath && !fs.existsSync(path.join(rootDir, 'src', h.mobilePath))) return false;
+    }
+    for (const p of manifest.photos) {
+      if (!p.path || !fs.existsSync(path.join(rootDir, 'src', p.path))) return false;
+      if (!p.thumbPath || !fs.existsSync(path.join(rootDir, 'src', p.thumbPath))) return false;
+    }
+    return manifest;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Decodes RAW .dng via Windows PresentationCore (WIC) to a temp PNG when Sharp cannot demosaic directly.
  * Never modifies original files.
@@ -75,6 +107,10 @@ async function prepareImageSource(inputPath) {
       applyRotate: (pipeline) => pipeline.rotate(),
       cleanup: () => {}
     };
+  }
+
+  if (process.platform !== 'win32') {
+    throw new Error('RAW .DNG conversion requires Windows WIC locally (commit pre-generated WebP for CI/Linux)');
   }
 
   const tmpPng = path.join(os.tmpdir(), `agy-dng-${Date.now()}-${Math.random().toString(36).slice(2)}.png`);
@@ -447,15 +483,38 @@ async function main() {
     fs.rmSync(OPTIMIZED_DIR, { recursive: true, force: true });
   }
 
+  const prebuilt = !cleanRebuild ? hasValidPrebuiltManifest() : false;
+  if (!cleanRebuild && (process.env.VERCEL || process.env.CI) && prebuilt) {
+    console.log(`✅ CI/Vercel detected with complete prebuilt assets. Gallery: ${prebuilt.photos.length} photos, Heroes: ${prebuilt.heroes.length}`);
+    return;
+  }
+
+  try {
+    const sharpMod = await import('sharp');
+    sharp = sharpMod.default || sharpMod;
+  } catch (err) {
+    if (prebuilt) {
+      console.warn(`⚠️ Sharp unavailable (${err.message}); using prebuilt manifest.`);
+      console.log(`Gallery: ${prebuilt.photos.length} photos, Heroes: ${prebuilt.heroes.length}`);
+      return;
+    }
+    throw err;
+  }
+
   const heroes = await processHeroes();
   const photosManifest = await processGallery();
+
+  let generatedAt = new Date().toISOString();
+  if (prebuilt && JSON.stringify(prebuilt.heroes) === JSON.stringify(heroes) && JSON.stringify(prebuilt.photos) === JSON.stringify(photosManifest)) {
+    generatedAt = prebuilt.generatedAt || generatedAt;
+  }
 
   const manifestData = {
     photographer: 'Rajaguru',
     brand: 'Rajaguru | Visual Stories',
     instagram: 'raja.raw.captures',
     contactEmail: 'gururaja1701@gmail.com',
-    generatedAt: new Date().toISOString(),
+    generatedAt,
     totalPhotos: photosManifest.length,
     totalHeroes: heroes.length,
     categories: ['all', 'landscape', 'portrait', 'golden-hour', 'dusk-night'],
